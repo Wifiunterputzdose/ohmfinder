@@ -1,26 +1,27 @@
 # OhmFinder
 
-OhmFinder ist eine kleine Desktop-Anwendung zur Berechnung geeigneter Widerstandswerte aus den E-Reihen E12, E24 und E96.
+OhmFinder ist eine Desktop-Anwendung zur Auswahl geeigneter Widerstandswerte aus den E-Reihen E12, E24 und E96. Sie berechnet Werte für Reihen- und Parallelschaltungen.
 
-Die Anwendung bietet:
+## Voraussetzungen
 
-- Auswahl einer Reihenschaltung oder Parallelschaltung
-- Eingabe eines gewünschten Widerstandswerts
-- Ausgabe des nächstliegenden einzelnen E-Reihen-Werts
-- Berechnung der besten Kombination aus zwei Widerständen
-- Anzeige von Gesamtwert und prozentualer Abweichung
+- Python 3
+- Tkinter (unter Linux gegebenenfalls als separates Python-Paket zu installieren)
 
-## Start
+## Starten
 
-Voraussetzung ist Python 3 mit Tkinter.
+Im Projektverzeichnis ausführen:
 
 ```bash
-python main.py
+python3 main.py
 ```
 
-## Verwendung
+## Verwendung und Funktionen
 
-1. Schaltungsart auswählen.
-2. Zielwiderstand und maximale Anzahl der Widerstände eingeben.
-3. E-Reihe auswählen.
-4. Mit **Calculate** die Ergebnisse anzeigen.
+1. Schaltungsart **Series** (Reihe) oder **Parallel** (parallel) auswählen.
+2. Den gewünschten Gesamtwiderstand in Ohm eingeben.
+3. Die gewünschte E-Reihe auswählen. Standardmäßig ist E24 ausgewählt.
+4. Die maximale Anzahl der Widerstände eingeben (unterstützt werden ein oder zwei).
+5. Mit **Calculate** die Ergebnisse berechnen. Sie erscheinen in der Tabelle; bei zwei Widerständen wird zusätzlich zur Einzelkomponente die beste Kombination angezeigt.
+6. Mit **Delete Table** die bisherigen Ergebnisse löschen.
+
+Für jede Berechnung zeigt die Tabelle Schaltungsart, Zielwert, E-Reihe, Anzahl und Werte der verwendeten Widerstände sowie die prozentuale Abweichung vom Zielwert an. Der Infohinweis neben **Max. deviation (%)** erläutert die Abweichungsberechnung. Dieses Eingabefeld wird derzeit nicht zur Filterung der Ergebnisse verwendet.

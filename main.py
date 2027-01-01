@@ -157,6 +157,7 @@ def best_two_parallel(target,e_series):
     best_r2 = None
 
     best_diff_old = float("inf")
+    parallel_values = [value for value in e_series if value > target]
 
     for r in e_series:
 
@@ -164,7 +165,8 @@ def best_two_parallel(target,e_series):
             continue
 
         val_r2 = (target*r)/(r-target)
-        val_r2 = nearest(val_r2, e_series)
+        val_r2 = nearest(val_r2, parallel_values)
+        #val_r2 = nearest(val_r2, e_series)
         total = (r * val_r2)/(r + val_r2)
         best_diff = abs(target - total)
                     
@@ -178,7 +180,7 @@ def best_two_parallel(target,e_series):
     
 def main():
     root = tk.Tk()
-    root.title("Ingenieur Swiss Army Knife")
+    root.title("Ohmfinder")
     root.geometry("800x600")
 
     circuit = tk.IntVar(value=1) # 1 - Series is predefined
@@ -204,7 +206,7 @@ def main():
     frame = tk.Frame(root)
     frame.pack(anchor="w", padx=20, pady=5)
 
-    tk.Label(frame, 
+    tk.Label(frame, width = 29, anchor="w",
              text="Target resistor value (Ohm):").pack(side="left")
     
     target_res = tk.Entry(frame)
@@ -218,28 +220,85 @@ def main():
     frame = tk.Frame(root)
     frame.pack(anchor="w", padx=20, pady=5)
 
-    tk.Label(frame,
-             text="Type the amount of resistors:").pack(side="left")
+    tk.Label(frame, width = 29, anchor="w",
+             text="Type the amount of resistors (max. 2):").pack(side="left")
 
     amount_res = tk.Entry(frame)
     amount_res.pack(side="left", padx=5)
 
     tk.Label(frame,
              text="Max. deviation (%):").pack(side="left")
+
+    info = tk.Label(frame, text="[i]", fg="blue", cursor="question_arrow")
+    info.pack(side="left", padx=(0, 5))
+
+    tooltip = None
+
+    def show_info(event):
+        nonlocal tooltip
+        tooltip = tk.Toplevel(root)
+        tooltip.wm_overrideredirect(True)
+        tooltip.geometry(f"+{event.x_root + 10}+{event.y_root + 10}")
+        tk.Label(
+            tooltip,
+            text="Max. deviation of the calculated resistor to the target resistor.\n" \
+            "For example:\n" \
+            "Target resistor = 125\nCalculated resistor = 120, so the devation is (120-125)/125*100 = -4%",
+            bg="#fff8c6",
+            relief="solid",
+            padx=6,
+            pady=4,
+            wraplength=250,
+            justify="left",
+        ).pack()
+
+    def hide_info(event):
+        nonlocal tooltip
+        if tooltip is not None:
+            tooltip.destroy()
+            tooltip = None
+
+    info.bind("<Enter>", show_info)
+    info.bind("<Leave>", hide_info)
     
     e3 = tk.Entry(frame)
     e3.pack(side="left", padx=5)
 
-    result = tk.Label(root, justify="left")
+    results_frame = tk.Frame(root)
+
+    summary = tk.Label(results_frame, justify="left", anchor="nw")
+    #single_result = tk.Label(results_frame, justify="left", anchor="nw")
+    #combination_result = tk.Label(results_frame, justify="left", anchor="nw")
+
+    summary.grid(row=0, column=0, sticky="nw", padx=(0, 20))
+    #single_result.grid(row=0, column=1, sticky="nw", padx=(0, 20))
+    #combination_result.grid(row=0, column=2, sticky="nw")
+
+    table = ttk.Treeview(root, columns=("circuit", "target", "series", "amount", "values", "deviation"), show="headings")
+    table.heading("circuit", text="Circuit")
+    table.heading("target", text="Target value [Ohm]")
+    table.heading("series", text="Used E-Series")
+    table.heading("amount", text="Used amount of reistors")
+    table.heading("values", text="Used value [Ohm]")
+    table.heading("deviation", text="Deviation [%]")
+
+    table.column("circuit", width=75, stretch=False)
+    table.column("target", width=150, stretch=False)
+    table.column("series", width=100, stretch=False)
+    table.column("amount", width=170, stretch=False)
+    table.column("values", width=160, stretch=False)
+    table.column("deviation", width=75, stretch=True)
+    #table.tag_configure("outside_tolerance", background="#ffcccc")
 
     def calculate():
         if not target_res.get() or not amount_res.get() or not e3.get():
-            result.config(text = "Fields are empty. Please fill out")
+            summary.config(text = "Fields are empty. Please fill out")
             return
 
         circuit_name = "Series" if circuit.get() == 1 else "Parallel"
 
-        result.config(text = f"Circuit: {circuit_name}\n"
+        summary.config(text =f"Used parameters for calculation:\n"
+                         f"Circuit: {circuit_name}\n"
                          f"Resistor value: {target_res.get()} Ohm\n"
                          f"E-series: {cb.get()}\n"
                          f"Max. amount of resistors: {amount_res.get()}\n"
@@ -250,10 +309,14 @@ def main():
         target = float(target_res.get())
         value = nearest(target, e_series)
         dev = deviation(value, target)
-        result.config(text=result.cget("text") 
-                      + f"\n\nSingle resistor:"
-                      + f"\nNearest {cb.get()} value: {value} Ohm"
-                      + f"\nMax. Deviation: {dev:+.1f} %")
+        #single_result.config(text=f"Single resistor:"
+        #                          f"\nNearest {cb.get()} value: {value} Ohm"
+        #                          f"\nMax. Deviation: {dev:+.1f} %")
+
+        # 1.circuit 2.target 3.series 4.amount 5.values 6.deviation
+        table.insert("", "end", values=(circuit_name, target, cb.get(), 1 ,value, dev))
+
+        #combination_result.config(text="")
 
         if int(amount_res.get()) >= 2:
             if circuit.get() == 1: #series is used
@@ -264,17 +327,28 @@ def main():
                 total = r1*r2/(r1+r2)
             
             dev2 = deviation(total, target);
-            result.config(text=result.cget("text") 
-                      + f"\n\nCombination of resistors:"
-                      + f"\nR1: {r1} Ohm R2: {r2} Ohm = {total:6g} Ohm"
-                      + f"\nMax. Deviation: {dev2:+.1f} %")    
+            #combination_result.config(text=f"Combination of resistors:"
+            #                               f"\nR1: {r1} Ohm R2: {r2} Ohm = {total:6g} Ohm"
+            #                               f"\nMax. Deviation: {dev2:+.1f} %")
+             # 1.circuit 2.target 3.series 4.amount 5.values 6.deviation
+            table.insert("", "end", values=(circuit_name, target, cb.get(), 2 ,f"{r1:g} {'||' if circuit.get() == 2 else '+'} {r2:g}", dev2))
 
-    tk.Button(root, text="Calculate", command=calculate).pack(anchor = "w", padx = 20, pady = 10)
-    result.pack(anchor = "w", padx = 20)
+    def delete_table():
+        for row in table.get_children():
+            table.delete(row)
 
-    #tk.Label(root, text="Hallo Tkinter!").pack(pady=20)
-    #tk.Button(root, text="Beenden", command=root.destroy).pack()
-    
+    button_frame = tk.Frame(root)
+    button_frame.pack(anchor="w", padx=20, pady=10)
+
+    tk.Button(button_frame, text="Calculate", command=calculate).pack(side="left")
+    tk.Button(button_frame, text="Delete Table", command=delete_table).pack(
+        side="left", padx=(8, 0)
+    )
+
+    #tk.Button(root, text="Calculate", command=calculate).pack(anchor = "w", padx = 20, pady = 10)
+    results_frame.pack(anchor="w", fill="x", padx=20)
+    table.pack(fill="x", padx=20, pady=(15, 0))
+
     root.mainloop()
 
 if __name__ == "__main__":
