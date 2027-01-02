@@ -129,54 +129,78 @@ def nearest(target_res, series):
     return result
 
 def deviation(value,target):
-    return (value - target)/target*100
+    return (value - target)/target*100    
 
-def best_two_series(target, e_series):
+# def best_two_series(target, e_series):
 
-    best_r1 = e_series[0]
-    best_r2 = e_series[0]
+#     best_r1 = e_series[0]
+#     best_r2 = e_series[0]
 
-    best_diff_old = abs(target - (best_r1 + best_r2))
+#     best_diff_old = abs(target - (best_r1 + best_r2))
 
-    for r in e_series:
-        val_r1 = r
-        val_r2 = nearest(target - r, e_series)
+#     for r in e_series:
+#         val_r1 = r
+#         val_r2 = nearest(target - r, e_series)
         
-        best_diff = abs(target - (val_r1 + val_r2))
+#         best_diff = abs(target - (val_r1 + val_r2))
                     
-        if best_diff <= best_diff_old:
-            best_diff_old = best_diff
-            best_r1 = val_r1
-            best_r2 = val_r2
+#         if best_diff <= best_diff_old:
+#             best_diff_old = best_diff
+#             best_r1 = val_r1
+#             best_r2 = val_r2
 
-    return best_r1,best_r2
+#     return best_r1,best_r2
 
-def best_two_parallel(target,e_series):
+# def best_two_parallel(target,e_series):
 
-    best_r1 = None
-    best_r2 = None
+#     best_r1 = None
+#     best_r2 = None
 
-    best_diff_old = float("inf")
-    parallel_values = [value for value in e_series if value > target]
+#     best_diff_old = float("inf")
+#     parallel_values = [value for value in e_series if value > target]
 
-    for r in e_series:
+#     for r in e_series:
 
-        if r <= target:
-            continue
+#         if r <= target:
+#             continue
 
-        val_r2 = (target*r)/(r-target)
-        val_r2 = nearest(val_r2, parallel_values)
-        #val_r2 = nearest(val_r2, e_series)
-        total = (r * val_r2)/(r + val_r2)
-        best_diff = abs(target - total)
+#         val_r2 = (target*r)/(r-target)
+#         val_r2 = nearest(val_r2, parallel_values)
+#         #val_r2 = nearest(val_r2, e_series)
+#         total = (r * val_r2)/(r + val_r2)
+#         best_diff = abs(target - total)
                     
-        if best_diff <= best_diff_old:
-            best_diff_old = best_diff
-            best_r1 = r
-            best_r2 = val_r2
+#         if best_diff <= best_diff_old:
+#             best_diff_old = best_diff
+#             best_r1 = r
+#             best_r2 = val_r2
 
-    return best_r1,best_r2
-            
+#     return best_r1,best_r2     
+
+def find_combinations(target, e_series, circuit, max_deviation, start=None):
+    if start is None:
+        pairs = (
+            (r1, r2)
+            for i, r1 in enumerate(e_series)
+            for r2 in e_series[i:]
+        )
+    else:
+        pairs = ((start, r2) for r2 in e_series)
+
+    matches = []
+
+    for r1, r2 in pairs:
+        if circuit == 1:
+            total = r1 + r2
+        else:
+            total = r1 * r2 / (r1 + r2)
+
+        dev = deviation(total, target)
+        if abs(dev) <= max_deviation:
+            matches.append((r1, r2, dev))
+
+    matches.sort(key=lambda combination: abs(combination[2]))
+    return matches[:5]    
     
 def main():
     root = tk.Tk()
@@ -324,39 +348,24 @@ def main():
         amount = int (amount_res.get())
 
         if start > 0:
-            if circuit.get() == 1:
-                # if series: start resistor + second resistor = target resistor
-                r2_ideal = target - start
-                if r2_ideal <= 0:
-                    summary.config(text="For a series circuit, Start value must be below Target value.")
-                    return
-                r2 = nearest(r2_ideal, e_series)
-                total = start + r2
-                values = f"{start:g} + {r2:g}"
-            else:
-                # parallel: start resistor || second resistor = target resistor
-                if start <= target:
-                    summary.config(text="For a parallel circuit, Start value must be above Target value.")
-                    return
+            if circuit.get() == 1 and start >= target:
+                summary.config(text="For a series circuit, Start value must be below Target value.")
+                return
+            if circuit.get() == 2 and start <= target:
+                summary.config(text="For a parallel circuit, Start value must be above Target value.")
+                return
 
-                r2_ideal = target * start / (start - target)
-                candidates = [r for r in e_series if r > target]
-            
-                if not candidates:
-                    summary.config(text="No suitable resistor found in this E-series.")
-                    return
-
-                r2 = nearest(r2_ideal, candidates)
-                total = start * r2 / (start + r2)
-                values = f"{start:g} || {r2:g}"
-
-            #value = nearest(target, e_series)
-            #dev = deviation(value, target)
-
-            result_deviation = deviation(total, target)
-
-            # 1.circuit 2.target 3.series 4.amount 5.values 6.deviation
-            table.insert("", "end", values=(circuit_name, target, cb.get(), 2 ,values, f"{result_deviation:.2f}"), tags = ("outside_tolerance",) if abs(result_deviation) > max_deviation else ())
+            combinations = find_combinations(
+                target, e_series, circuit.get(), max_deviation, start=start
+            )
+            for r1, r2, dev2 in combinations:
+                operator = "||" if circuit.get() == 2 else "+"
+                values = f"{r1:g} {operator} {r2:g}"
+                table.insert(
+                    "",
+                    "end",
+                    values=(circuit_name, target, cb.get(), 2, values, f"{dev2:.2f}"),
+                )
 
         else:
 
@@ -364,20 +373,18 @@ def main():
             dev = deviation(value, target)
             table.insert("", "end", values=(circuit_name, target, cb.get(), 1, value, f"{dev:.2f}"), tags=("outside_tolerance",) if abs(dev) > max_deviation else (),)
 
-            if int(amount_res.get()) >= 2:
-                if circuit.get() == 1: #series is used
-                    r1, r2 = best_two_series(target, e_series)
-                    total = r1+r2
-                else:
-                    r1,r2 = best_two_parallel(target,e_series)
-                    total = r1*r2/(r1+r2)
-            
-                dev2 = deviation(total, target);
-                #combination_result.config(text=f"Combination of resistors:"
-                #                               f"\nR1: {r1} Ohm R2: {r2} Ohm = {total:6g} Ohm"
-                #                               f"\nMax. Deviation: {dev2:+.1f} %")
-                # 1.circuit 2.target 3.series 4.amount 5.values 6.deviation
-                table.insert("", "end", values=(circuit_name, target, cb.get(), 2 ,f"{r1:g} {'||' if circuit.get() == 2 else '+'} {r2:g}", dev2))
+            if amount >= 2:
+                combinations = find_combinations(
+                    target, e_series, circuit.get(), max_deviation
+                )
+                for r1, r2, dev2 in combinations:
+                    operator = "||" if circuit.get() == 2 else "+"
+                    values = f"{r1:g} {operator} {r2:g}"
+                    table.insert(
+                        "",
+                        "end",
+                        values=(circuit_name, target, cb.get(), 2, values, f"{dev2:.2f}"),
+                    )
 
     def delete_table():
         for row in table.get_children():

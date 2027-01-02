@@ -25,12 +25,10 @@ python3 main.py
 6. Mit **Calculate** die Ergebnisse berechnen. Sie erscheinen in der Tabelle. Bei einem Startwert zeigt die Tabelle beide Widerstandswerte als Kombination an.
 7. Mit **Delete Table** die bisherigen Ergebnisse löschen.
 
-Für jede Berechnung zeigt die Tabelle Schaltungsart, Zielwert, E-Reihe, Anzahl und Werte der verwendeten Widerstände sowie die prozentuale Abweichung vom Zielwert an. Ohne Startwert sucht der Algorithmus bei zwei Widerständen genau eine Kombination mit der kleinsten Abweichung; weitere Kombinationen werden nicht angezeigt. Bei einem Startwert wird die Abweichung mit zwei Nachkommastellen angezeigt.
+Für jede Berechnung zeigt die Tabelle Schaltungsart, Zielwert, E-Reihe, Anzahl und Werte der verwendeten Widerstände sowie die prozentuale Abweichung vom Zielwert an. Bei zwei Widerständen werden höchstens fünf Kombinationen mit einer Abweichung innerhalb der eingestellten maximalen Abweichung angezeigt. Die Kombinationen mit der kleinsten absoluten Abweichung erscheinen zuerst. Ein positiver Startwert bleibt fest und wird jeweils mit einem möglichen zweiten Widerstand kombiniert. Abweichungen werden mit zwei Nachkommastellen angezeigt.
 
-Der Infohinweis neben **Max. deviation (%)** erläutert die Abweichungsberechnung. Der Grenzwert färbt derzeit Einzelwiderstände und Startwert-Kombinationen bei Überschreitung rot, filtert aber keine Ergebnisse. Die normale Zweierkombination wird derzeit weder rot markiert noch mit zwei Nachkommastellen angezeigt.
+Der Infohinweis neben **Max. deviation (%)** erläutert die Abweichungsberechnung. Der Grenzwert filtert die Zweierkombinationen; der Einzelwiderstand wird weiterhin angezeigt und bei Überschreitung rot markiert.
 
 ## TODO
 
-- Alle möglichen Widerstandskombinationen ermitteln und mit ihrer Abweichung anzeigen, statt nur die beste Kombination zurückzugeben.
 - Abweichungsformatierung und Grenzwert-Markierung auch auf normale Zweierkombinationen anwenden.
-- Den Grenzwert zum Filtern der Ergebnisse verwenden.
