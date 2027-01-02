@@ -28,3 +28,9 @@ python3 main.py
 Für jede Berechnung zeigt die Tabelle Schaltungsart, Zielwert, E-Reihe, Anzahl und Werte der verwendeten Widerstände sowie die prozentuale Abweichung vom Zielwert an. Bei zwei Widerständen werden höchstens fünf Kombinationen mit der kleinsten absoluten Abweichung angezeigt. Ein positiver Startwert bleibt fest und wird jeweils mit einem möglichen zweiten Widerstand kombiniert. Abweichungen werden mit zwei Nachkommastellen angezeigt.
 
 Der Infohinweis neben **Max. deviation (%)** erläutert die Abweichungsberechnung. Zweierkombinationen werden auch dann angezeigt, wenn ihre Abweichung den Grenzwert überschreitet; solche Kombinationen und Einzelwiderstände werden rot markiert.
+
+## Einbindung in WordPress
+
+- `main.html` enthält den Widget-Aufbau und die Styles. Den `<div id="ohmfinder-widget">...</div>`-Teil in einen Custom-HTML-Block einfügen und die CSS-Regeln unter **Zusätzliches CSS** eintragen. `<style>` und `<script>` nicht in den HTML-Block übernehmen.
+- WordPress führt JavaScript aus Seiteninhalten oft nicht aus. Deshalb gibt `ohmfinder-code-snippet.php` die Rechnerlogik im Footer der Seite mit der ID 645 aus. Den Inhalt als PHP-Snippet in **Code Snippets** einfügen und aktivieren.
+- `main.js` ist die separate JavaScript-Quelldatei; bei der Code-Snippets-Methode ist ihr Inhalt bereits im PHP-Snippet enthalten und muss nicht extra hochgeladen werden.
