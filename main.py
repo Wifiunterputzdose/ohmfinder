@@ -217,6 +217,17 @@ def main():
     cb.set("E24")
     cb.pack()
 
+    #3. parameter - start value for a resistor ----------------
+    frame = tk.Frame(root)
+    frame.pack(anchor="w", padx=20, pady=5)
+    
+    tk.Label(frame, width = 29, anchor="w",
+             text="Type start value (Ohm):").pack(side="left")
+    
+    start_res = tk.Entry(frame)
+    start_res.pack(side="left", padx=5)
+    #-------------------------------------------------------
+
     frame = tk.Frame(root)
     frame.pack(anchor="w", padx=20, pady=5)
 
@@ -288,12 +299,15 @@ def main():
     table.column("amount", width=170, stretch=False)
     table.column("values", width=160, stretch=False)
     table.column("deviation", width=75, stretch=True)
-    #table.tag_configure("outside_tolerance", background="#ffcccc")
+    table.tag_configure("outside_tolerance", background="#e24d4d")
 
     def calculate():
         if not target_res.get() or not amount_res.get() or not e3.get():
             summary.config(text = "Fields are empty. Please fill out")
             return
+
+        max_deviation = float(e3.get())
+        start = float(start_res.get() or 0) #read value which is typed in
 
         circuit_name = "Series" if circuit.get() == 1 else "Parallel"
 
@@ -305,33 +319,65 @@ def main():
                          f"Tolerance: {e3.get()}")
 
         e_series = E_SERIES[cb.get()]
-
         target = float(target_res.get())
-        value = nearest(target, e_series)
-        dev = deviation(value, target)
-        #single_result.config(text=f"Single resistor:"
-        #                          f"\nNearest {cb.get()} value: {value} Ohm"
-        #                          f"\nMax. Deviation: {dev:+.1f} %")
 
-        # 1.circuit 2.target 3.series 4.amount 5.values 6.deviation
-        table.insert("", "end", values=(circuit_name, target, cb.get(), 1 ,value, dev))
+        amount = int (amount_res.get())
 
-        #combination_result.config(text="")
-
-        if int(amount_res.get()) >= 2:
-            if circuit.get() == 1: #series is used
-                r1, r2 = best_two_series(target, e_series)
-                total = r1+r2
+        if start > 0:
+            if circuit.get() == 1:
+                # if series: start resistor + second resistor = target resistor
+                r2_ideal = target - start
+                if r2_ideal <= 0:
+                    summary.config(text="For a series circuit, Start value must be below Target value.")
+                    return
+                r2 = nearest(r2_ideal, e_series)
+                total = start + r2
+                values = f"{start:g} + {r2:g}"
             else:
-                r1,r2 = best_two_parallel(target,e_series)
-                total = r1*r2/(r1+r2)
+                # parallel: start resistor || second resistor = target resistor
+                if start <= target:
+                    summary.config(text="For a parallel circuit, Start value must be above Target value.")
+                    return
+
+                r2_ideal = target * start / (start - target)
+                candidates = [r for r in e_series if r > target]
             
-            dev2 = deviation(total, target);
-            #combination_result.config(text=f"Combination of resistors:"
-            #                               f"\nR1: {r1} Ohm R2: {r2} Ohm = {total:6g} Ohm"
-            #                               f"\nMax. Deviation: {dev2:+.1f} %")
-             # 1.circuit 2.target 3.series 4.amount 5.values 6.deviation
-            table.insert("", "end", values=(circuit_name, target, cb.get(), 2 ,f"{r1:g} {'||' if circuit.get() == 2 else '+'} {r2:g}", dev2))
+                if not candidates:
+                    summary.config(text="No suitable resistor found in this E-series.")
+                    return
+
+                r2 = nearest(r2_ideal, candidates)
+                total = start * r2 / (start + r2)
+                values = f"{start:g} || {r2:g}"
+
+            #value = nearest(target, e_series)
+            #dev = deviation(value, target)
+
+            result_deviation = deviation(total, target)
+
+            # 1.circuit 2.target 3.series 4.amount 5.values 6.deviation
+            table.insert("", "end", values=(circuit_name, target, cb.get(), 2 ,values, f"{result_deviation:.2f}"), tags = ("outside_tolerance",) if abs(result_deviation) > max_deviation else ())
+
+        else:
+
+            value = nearest(target, e_series)
+            dev = deviation(value, target)
+            table.insert("", "end", values=(circuit_name, target, cb.get(), 1, value, f"{dev:.2f}"), tags=("outside_tolerance",) if abs(dev) > max_deviation else (),)
+
+            if int(amount_res.get()) >= 2:
+                if circuit.get() == 1: #series is used
+                    r1, r2 = best_two_series(target, e_series)
+                    total = r1+r2
+                else:
+                    r1,r2 = best_two_parallel(target,e_series)
+                    total = r1*r2/(r1+r2)
+            
+                dev2 = deviation(total, target);
+                #combination_result.config(text=f"Combination of resistors:"
+                #                               f"\nR1: {r1} Ohm R2: {r2} Ohm = {total:6g} Ohm"
+                #                               f"\nMax. Deviation: {dev2:+.1f} %")
+                # 1.circuit 2.target 3.series 4.amount 5.values 6.deviation
+                table.insert("", "end", values=(circuit_name, target, cb.get(), 2 ,f"{r1:g} {'||' if circuit.get() == 2 else '+'} {r2:g}", dev2))
 
     def delete_table():
         for row in table.get_children():
