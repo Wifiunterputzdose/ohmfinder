@@ -177,7 +177,7 @@ def deviation(value,target):
 
 #     return best_r1,best_r2     
 
-def find_combinations(target, e_series, circuit, max_deviation, start=None):
+def find_combinations(target, e_series, circuit, start=None):
     if start is None:
         pairs = (
             (r1, r2)
@@ -196,8 +196,7 @@ def find_combinations(target, e_series, circuit, max_deviation, start=None):
             total = r1 * r2 / (r1 + r2)
 
         dev = deviation(total, target)
-        if abs(dev) <= max_deviation:
-            matches.append((r1, r2, dev))
+        matches.append((r1, r2, dev))
 
     matches.sort(key=lambda combination: abs(combination[2]))
     return matches[:5]    
@@ -352,11 +351,11 @@ def main():
                 summary.config(text="For a series circuit, Start value must be below Target value.")
                 return
             if circuit.get() == 2 and start <= target:
-                summary.config(text="For a parallel circuit, Start value must be above Target value.")
+                summary.config(text="For a parallel circuit, start value must be above target value.", fg = "#dc1d1d")
                 return
 
             combinations = find_combinations(
-                target, e_series, circuit.get(), max_deviation, start=start
+                target, e_series, circuit.get(), start=start
             )
             for r1, r2, dev2 in combinations:
                 operator = "||" if circuit.get() == 2 else "+"
@@ -365,6 +364,9 @@ def main():
                     "",
                     "end",
                     values=(circuit_name, target, cb.get(), 2, values, f"{dev2:.2f}"),
+                    tags=("outside_tolerance",)
+                    if abs(dev2) > max_deviation
+                    else (),
                 )
 
         else:
@@ -375,7 +377,7 @@ def main():
 
             if amount >= 2:
                 combinations = find_combinations(
-                    target, e_series, circuit.get(), max_deviation
+                    target, e_series, circuit.get()
                 )
                 for r1, r2, dev2 in combinations:
                     operator = "||" if circuit.get() == 2 else "+"
@@ -384,6 +386,9 @@ def main():
                         "",
                         "end",
                         values=(circuit_name, target, cb.get(), 2, values, f"{dev2:.2f}"),
+                        tags=("outside_tolerance",)
+                        if abs(dev2) > max_deviation
+                        else (),
                     )
 
     def delete_table():

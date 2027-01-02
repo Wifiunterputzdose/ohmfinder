@@ -20,15 +20,11 @@ python3 main.py
 1. Schaltungsart **Series** (Reihe) oder **Parallel** (parallel) auswählen.
 2. Den gewünschten Gesamtwiderstand in Ohm eingeben.
 3. Die gewünschte E-Reihe auswählen. Standardmäßig ist E24 ausgewählt.
-4. Optional einen **Startwert** eingeben. Bei einem Wert größer null wird genau ein weiterer Widerstand gesucht und zusammen mit dem Startwert angezeigt. Das gilt für Reihen- und Parallelschaltung sowie unabhängig von der eingestellten maximalen Anzahl. Bei einer Reihenschaltung muss der Startwert kleiner, bei einer Parallelschaltung größer als der Zielwert sein.
+4. Optional einen **Startwert** eingeben. Bei einem Wert größer null wird genau ein weiterer Widerstand gesucht und zusammen mit dem Startwert angezeigt. Das gilt für Reihen- und Parallelschaltung sowie unabhängig von der eingestellten maximalen Anzahl. Bei einer Reihenschaltung muss der Startwert kleiner, bei einer Parallelschaltung größer als der Zielwert sein; ein ungültiger Parallel-Startwert wird mit rotem Hinweistext gemeldet.
 5. Die maximale Anzahl der Widerstände eingeben (unterstützt werden ein oder zwei). Ohne Startwert steuert diese Eingabe die normale Einzel- und Zweier-Suche. Mit Startwert wird immer nur ein zusätzlicher Widerstand gesucht; es wird kein dritter Widerstand berechnet.
 6. Mit **Calculate** die Ergebnisse berechnen. Sie erscheinen in der Tabelle. Bei einem Startwert zeigt die Tabelle beide Widerstandswerte als Kombination an.
 7. Mit **Delete Table** die bisherigen Ergebnisse löschen.
 
-Für jede Berechnung zeigt die Tabelle Schaltungsart, Zielwert, E-Reihe, Anzahl und Werte der verwendeten Widerstände sowie die prozentuale Abweichung vom Zielwert an. Bei zwei Widerständen werden höchstens fünf Kombinationen mit einer Abweichung innerhalb der eingestellten maximalen Abweichung angezeigt. Die Kombinationen mit der kleinsten absoluten Abweichung erscheinen zuerst. Ein positiver Startwert bleibt fest und wird jeweils mit einem möglichen zweiten Widerstand kombiniert. Abweichungen werden mit zwei Nachkommastellen angezeigt.
+Für jede Berechnung zeigt die Tabelle Schaltungsart, Zielwert, E-Reihe, Anzahl und Werte der verwendeten Widerstände sowie die prozentuale Abweichung vom Zielwert an. Bei zwei Widerständen werden höchstens fünf Kombinationen mit der kleinsten absoluten Abweichung angezeigt. Ein positiver Startwert bleibt fest und wird jeweils mit einem möglichen zweiten Widerstand kombiniert. Abweichungen werden mit zwei Nachkommastellen angezeigt.
 
-Der Infohinweis neben **Max. deviation (%)** erläutert die Abweichungsberechnung. Der Grenzwert filtert die Zweierkombinationen; der Einzelwiderstand wird weiterhin angezeigt und bei Überschreitung rot markiert.
-
-## TODO
-
-- Abweichungsformatierung und Grenzwert-Markierung auch auf normale Zweierkombinationen anwenden.
+Der Infohinweis neben **Max. deviation (%)** erläutert die Abweichungsberechnung. Zweierkombinationen werden auch dann angezeigt, wenn ihre Abweichung den Grenzwert überschreitet; solche Kombinationen und Einzelwiderstände werden rot markiert.
